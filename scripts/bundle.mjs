@@ -27,6 +27,7 @@ await build({
   ...common,
   entryPoints: [
     path.join(root, "src/preload/loading.ts"),
+    path.join(root, "src/preload/rechat.ts"),
     path.join(root, "src/preload/overlay.ts"),
   ],
   outdir: path.join(outdir, "preload"),

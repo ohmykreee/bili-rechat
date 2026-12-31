@@ -17,6 +17,7 @@ export interface RuntimePaths {
   cfstIpListPath: string;
   loadingHtml: string;
   loadingPreload: string;
+  rechatPreload: string;
   overlayPreload: string;
   iconPath: string;
 }
@@ -57,6 +58,7 @@ export function buildRuntimePaths(input: RuntimePathInput): RuntimePaths {
     cfstIpListPath: path.join(cfstDir, "ip.txt"),
     loadingHtml: path.join(appRoot, "dist", "renderer", "loading.html"),
     loadingPreload: path.join(appRoot, "dist", "preload", "loading.js"),
+    rechatPreload: path.join(appRoot, "dist", "preload", "rechat.js"),
     overlayPreload: path.join(appRoot, "dist", "preload", "overlay.js"),
     iconPath: packaged
       ? path.join(resourcesRoot, "icon.ico")

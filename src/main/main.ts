@@ -17,6 +17,7 @@ import type {
   LaunchOptions,
   LaunchStatus,
 } from "../shared/types";
+import { RECHAT_ORIGIN_ARGUMENT_PREFIX } from "../shared/rechat-origin";
 import { LaunchOptionError, resolveLaunchOptions } from "./args";
 import { LaunchController, type LaunchResult } from "./launcher";
 import { Logger } from "./logger";
@@ -364,6 +365,10 @@ async function openMainWindow(result: LaunchResult): Promise<void> {
     autoHideMenuBar: true,
     icon: state.paths.iconPath,
     webPreferences: {
+      preload: state.paths.rechatPreload,
+      additionalArguments: [
+        `${RECHAT_ORIGIN_ARGUMENT_PREFIX}${result.rechatOrigin}`,
+      ],
       contextIsolation: true,
       sandbox: true,
       nodeIntegration: false,

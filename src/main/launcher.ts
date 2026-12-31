@@ -31,6 +31,7 @@ export interface LaunchControllerOptions {
 
 export interface LaunchResult {
   proxyOrigin: string;
+  rechatOrigin: string;
   bootstrapUrl: string;
   proxyPort: number;
   rechatPort: number;
@@ -147,6 +148,7 @@ export class LaunchController {
     });
     const result: LaunchResult = {
       proxyOrigin: proxy.origin,
+      rechatOrigin,
       bootstrapUrl: proxy.bootstrapUrl,
       proxyPort: proxy.port,
       rechatPort,
