@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>bili-rechat</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family:
+          "Segoe UI Variable", "Segoe UI", "Microsoft YaHei UI",
+          "Microsoft YaHei", sans-serif;
+        --accent: #3ddc97;
+        --text: #f2f7f4;
+        --muted: rgba(226, 238, 232, 0.62);
+        --line: rgba(255, 255, 255, 0.08);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+      }
+      body {
+        color: var(--text);
+        background:
+          radial-gradient(420px 220px at 0% 0%, rgba(39, 135, 99, 0.26), transparent 70%),
+          #0b1512;
+        -webkit-font-smoothing: antialiased;
+        user-select: none;
+        -webkit-app-region: drag;
+      }
+      .shell {
+        display: flex;
+        width: 100%;
+        height: 100%;
+        align-items: center;
+        gap: 16px;
+        padding: 24px 28px;
+      }
+      .logo {
+        display: block;
+        width: 46px;
+        height: 46px;
+        flex: none;
+        border-radius: 13px;
+        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.32);
+      }
+      .content {
+        display: flex;
+        min-width: 0;
+        flex: 1;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .status-row {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        min-height: 26px;
+      }
+      .spinner {
+        width: 20px;
+        height: 20px;
+        flex: none;
+        border: 2.5px solid rgba(61, 220, 151, 0.22);
+        border-top-color: var(--accent);
+        border-radius: 50%;
+        animation: spin 0.85s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      #status {
+        overflow: hidden;
+        font-size: 17px;
+        font-weight: 650;
+        letter-spacing: 0.01em;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      #detail {
+        display: none;
+        margin: 0;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.55;
+        overflow-wrap: anywhere;
+        user-select: text;
+        -webkit-app-region: no-drag;
+      }
+      .actions {
+        display: none;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 4px;
+        -webkit-app-region: no-drag;
+      }
+      button {
+        height: 31px;
+        padding: 0 13px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        color: var(--text);
+        background: rgba(255, 255, 255, 0.055);
+        font: inherit;
+        font-size: 12px;
+        cursor: pointer;
+        transition:
+          background 0.15s ease,
+          border-color 0.15s ease;
+      }
+      button:hover {
+        border-color: rgba(255, 255, 255, 0.16);
+        background: rgba(255, 255, 255, 0.1);
+      }
+      button.primary {
+        border-color: rgba(61, 220, 151, 0.36);
+        color: #07150f;
+        background: var(--accent);
+        font-weight: 650;
+      }
+      button.primary:hover {
+        border-color: transparent;
+        background: #56e6a9;
+      }
+      body.failed {
+        overflow: auto;
+        -webkit-app-region: no-drag;
+      }
+      body.failed .shell {
+        align-items: flex-start;
+        padding: 24px 26px;
+      }
+      body.failed .logo,
+      body.failed .spinner {
+        display: none;
+      }
+      body.failed .status-row {
+        min-height: 0;
+      }
+      body.failed #status {
+        overflow: visible;
+        color: #ffd4b8;
+        font-size: 16px;
+        white-space: normal;
+      }
+      body.failed #detail {
+        display: block;
+      }
+      body.failed .actions {
+        display: flex;
+      }
+      body.failed .actions[hidden] {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <img class="logo" src="./logo.svg" alt="" />
+      <div class="content">
+        <div class="status-row">
+          <span class="spinner" aria-hidden="true"></span>
+          <span id="status" role="status">正在启动中…</span>
+        </div>
+        <p id="detail"></p>
+        <div id="actions" class="actions" hidden>
+          <button id="retry" class="primary" type="button">重试</button>
+          <button id="logs" type="button">打开日志</button>
+          <button id="quit" type="button">退出</button>
+        </div>
+      </div>
+    </main>
+    <script>
+      const api = window.companion;
+      const statusEl = document.getElementById("status");
+      const detailEl = document.getElementById("detail");
+      const actionsEl = document.getElementById("actions");
+      const retryButton = document.getElementById("retry");
+
+      function showStatus() {
+        document.body.classList.remove("failed");
+        actionsEl.hidden = true;
+        statusEl.textContent = "正在启动中…";
+        detailEl.textContent = "";
+        retryButton.disabled = false;
+      }
+
+      function showError(error) {
+        if (!error) return;
+        document.body.classList.add("failed");
+        statusEl.textContent = error.text || "启动失败";
+        detailEl.textContent = error.detail || "";
+        actionsEl.hidden = false;
+        retryButton.disabled = false;
+      }
+
+      api.onStatus(showStatus);
+      api.onError(showError);
+      api.getState().then((snapshot) => {
+        if (snapshot && snapshot.error) showError(snapshot.error);
+        else showStatus();
+      });
+      retryButton.addEventListener("click", () => {
+        retryButton.disabled = true;
+        actionsEl.hidden = true;
+        showStatus();
+        api.retry();
+      });
+      document.getElementById("logs").addEventListener("click", () => api.openLogs());
+      document.getElementById("quit").addEventListener("click", () => api.quit());
+    </script>
+  </body>
+</html>

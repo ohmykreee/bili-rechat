@@ -1,0 +1,22 @@
+bili-rechat companion
+Copyright (c) 2026 Kyree Jonas
+Licensed under the MIT License. See LICENSE.
+
+bili-rechat is a standalone Windows desktop application for bilibili live
+interactions. Its build output does not include or copy bili-rechat.exe; place
+that executable (and, optionally, its config.toml) next to start.exe when
+assembling a release. The bili-rechat project is licensed under MIT; its names,
+icons and visual identity are covered by the upstream TRADEMARK.md and
+assets/LICENSE notices: https://github.com/ohmykreee/live-rechat
+
+This distribution also contains the following separately authored components:
+
+1. XIU2/CloudflareSpeedTest v2.3.5
+   Files: resources/cfst/cfst.exe, resources/cfst/ip.txt, resources/cfst/LICENSE
+   Project: https://github.com/XIU2/CloudflareSpeedTest
+   License: GNU General Public License v3.0. The full license text and the
+   corresponding source are available from the project URL above.
+
+2. Electron and its bundled third-party components
+   Project: https://www.electronjs.org/
+   License notices are included in the Electron distribution resources.

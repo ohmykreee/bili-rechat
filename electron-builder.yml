@@ -1,0 +1,26 @@
+appId: net.kre3.bili-rechat.companion
+productName: bili-rechat
+copyright: Copyright (c) 2026 Kyree Jonas
+directories:
+  output: release
+  buildResources: build
+files:
+  - dist/**/*
+  - package.json
+  - LICENSE
+  - NOTICE
+asar: true
+extraResources:
+  - from: vendor/cfst
+    to: cfst
+  - from: build/icon.ico
+    to: icon.ico
+win:
+  target:
+    - target: dir
+      arch:
+        - x64
+  executableName: start
+  icon: build/icon.ico
+  artifactName: bili-rechat-${version}-win-${arch}.${ext}
+  signAndEditExecutable: true

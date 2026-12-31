@@ -1,0 +1,198 @@
+# bili-rechat 示例配置
+# 程序首次启动时会在同目录生成 config.toml；修改后重启或点击“保存”生效。
+# 设置页和本文件使用同一份配置。
+# 出现程序不认识的配置项时，程序会列出键名并退出。
+
+# 配置文件自身的结构版本，由程序维护。
+schema_version = 1
+
+[app]
+# auto 跟随浏览器；light / dark 固定主题。
+theme = "auto"
+# 界面语言：zh-Hans（简体中文）、zh-Hant（繁體中文）、ja（日本語）、en（English）。
+# 留空时在启动时按系统语言选择；没有对应语言时使用英文。
+language = ""
+# 日志级别：debug、info、warn、error。
+loglevel = "info"
+# stdout：仅控制台；file：控制台和日志文件。
+log_output = "file"
+# 留空使用程序目录下的 logs 文件夹；相对路径基于程序目录。
+log_dir = ""
+# 日志文件大小上限，超出后清理最早日志。
+log_max_mb = 20
+
+[server]
+# 默认仅本机可访问。改为 0.0.0.0 可让局域网设备访问，但不提供登录保护。
+host = "127.0.0.1"
+port = 8420
+# 启用 HTTPS 需要同时提供证书和私钥。通常通过设置页导入并保存在这里；
+# 也可以用 --tls-cert / --tls-key 或环境变量指定证书文件，此时不会写入本文件。
+https = false
+tls_cert_pem = ""
+tls_key_pem = ""
+# 只有来自这些地址的请求会读取转发来源，并在访问日志中记录真实访客地址。
+# 多个 IP 或 IP 段用英文逗号分隔；这只影响日志，不影响访问权限。
+trusted_proxies = ""
+# 同时从外部获取头像的最大请求数（1–64）。达到上限时新请求排队等待可用位置。
+# 只能在配置文件中修改，设置页、环境变量和启动参数都没有这一项；修改后需要重启。
+avatar_concurrency = 8
+
+[storage]
+# 留空时使用 config.toml 同目录下的 data 文件夹和 live-rechat.db。
+# 这里填了路径时优先于默认位置；启动参数和环境变量的优先级更高。
+# 程序只读取这两个字段，不会把实际路径或参数、环境变量的值写回本文件。
+data_dir = ""
+database_path = ""
+
+[sources.bilibili]
+enabled = false
+# 在哔哩哔哩直播开放平台获取的主播身份码。
+identity_code = ""
+app_id = "1651388990835"
+# 身份码会发送到这个签名服务。请使用你信任的服务。
+sign_url = "https://soft.ceve-market.org/bopen/sign"
+
+[sources.demo]
+enabled = false
+# 仅用于开发调试和后端演示事件，控制台不提供入口。
+interval_seconds = 5
+
+[middleware]
+# 多平台消息同时到达时，等待多久再按时间排序（毫秒，0–5000）。
+reorder_window_ms = 30
+# 保存最近多少条消息（1–50000）。网页弹幕的消息上限不能大于这个值。
+# 开启下面的队列持久化时，磁盘上也只保留这么多条。
+history_size = 200
+# 把已匹配的消息队列写入数据库所在目录下的 persist 文件夹，程序崩溃或重启后
+# 弹幕层仍能显示最近的消息。设置页没有这个开关；也可以用环境变量
+# LIVE_RECHAT_PERSIST_QUEUE 或启动参数 --persist-queue 开启，启动参数优先于
+# 环境变量，两者都优先于本文件。默认关闭。
+persist_queue = false
+# 队列写入磁盘后，最长多少毫秒同步一次（0–60000）。0 表示完全交给系统决定。
+# 默认 1000；值越大写入越少，程序崩溃时可能丢失的消息也越多。
+persist_queue_fsync_ms = 1000
+
+# 网页醒目区、OSC 和 VTS 的规则列表各自最多 500 条；
+# 超过时程序拒绝保存，配置文件也无法加载。
+[consumers.web]
+enabled = true
+# auto 跟随打开弹幕层时的浏览器设置；light / dark 固定主题。
+theme = "auto"
+# 弹幕层同时显示的消息上限（1–1000），不能大于 middleware.history_size。
+max_messages = 60
+# 同时连接的弹幕层 WebSocket 客户端上限（1–1024）。达到上限时新连接会被拒绝，
+# 已有连接不受影响。只能在配置文件中修改，设置页、环境变量和启动参数都没有
+# 这一项；修改后需要重启。
+ws_client_limit = 32
+show_present = true
+# 观众最后一次出现后，超过这个秒数就从在场名单移除（1–86400）。
+present_ttl_seconds = 900
+# 在场名单最多保留的人数（1–1000），超出时优先保留最近出现的人。
+present_limit = 50
+# 弹幕层文字大小（像素，1–64）。
+font_size = 18
+animation = true
+compact = false
+# 网页弹幕的自定义 CSS。留空使用默认样式；填写后会覆盖内置样式。
+# 可用类名见 docs/dev/overlay-css.md。保存时会拦截标签、脚本和 @import 等内容。
+css_override = ""
+
+# 每类消息是否显示在左侧弹幕流。关闭的类型仍会按醒目规则匹配并出现在醒目消息区。
+[consumers.web.filters.bilibili]
+message = true
+paid_top = true
+gift = true
+interaction = false
+membership = true
+enter = true
+
+[consumers.web.filters.demo]
+message = true
+paid_top = true
+gift = true
+interaction = false
+membership = true
+enter = true
+
+[consumers.web.highlight]
+# 关闭后只显示单列弹幕流；开启后右侧增加醒目消息区。
+enabled = false
+# 右侧醒目区保留最近多少条。
+history = 5
+# 示例：礼物同时出现在右侧醒目区。默认关闭，可在设置页添加或修改。
+[[consumers.web.highlight.rules]]
+id = "highlight-gift"
+name = "礼物"
+enabled = false
+platforms = ["bilibili"]
+kind = "gift"
+mapping_id = ""
+# 按显示名称匹配；同名样式会一起命中。留空表示不限样式。
+mapping_name = ""
+content_regex = ""
+min_amount = 0
+max_amount = 0
+
+[consumers.osc]
+enabled = false
+host = "127.0.0.1"
+# OSC 目标端口（1–65535）。
+port = 9000
+address_prefix = "/avatar/parameters/"
+# 示例规则：收到哔哩哔哩的礼物时，把 GiftTrigger 设为 true，1 秒后恢复为 false。
+# 在设置页中“显示与互动 → VRChat 互动”可以可视化编辑。
+[[consumers.osc.rules]]
+id = "rule-gift-trigger"
+name = "礼物触发"
+enabled = false
+platforms = ["bilibili"]
+kind = "gift"
+mapping_id = ""
+# 按显示名称匹配；同名样式会一起命中。留空表示不限样式。
+mapping_name = ""
+param = "GiftTrigger"
+value_type = "bool"
+value = "true"
+min_amount = 0
+max_amount = 0
+# 触发后过多少毫秒恢复为 reset_value（0–3600000）；0 表示不恢复。
+reset_after_ms = 1000
+reset_value = "false"
+
+[consumers.vts]
+# 在 VTube Studio 中开启插件 API 后，控制台一次只验证并连接一个实例。
+# 连接其他实例前需要先在设置页“忘记验证”；认证令牌只属于当前地址和端口。
+enabled = false
+host = "127.0.0.1"
+# VTube Studio 插件 API 的端口（1–65535），默认 8001。
+port = 8001
+# 在页面点击“验证并连接”后自动写入，不需要手动填写。
+authentication_token = ""
+# 自定义追踪参数，最多 100 个（VTube Studio 对单个插件的上限）。
+# 每项需要 name、explanation、min、max、default_value；名称为 4–32 位英文字母或数字。
+parameters = []
+# 示例规则：收到礼物时，把一个默认输入参数注入为 0.5。
+# 在设置页中“显示与互动 → VTS 互动”可以搜索并选择热键或可用参数。
+[[consumers.vts.rules]]
+id = "vts-gift"
+name = "礼物触发 VTS"
+enabled = false
+platforms = ["bilibili"]
+kind = "gift"
+mapping_id = ""
+mapping_name = ""
+content_regex = ""
+min_amount = 0
+max_amount = 0
+# hotkey：触发指定热键；parameter：向指定参数注入数值。
+action = "parameter"
+# action 为 hotkey 时填写 hotkeyID，可在规则编辑页搜索已获取的热键。
+hotkey_id = ""
+# action 为 parameter 时填写参数名；数值范围 -1000000–1000000。
+parameter_name = "FaceAngleX"
+value = 0.5
+# 成功执行动作后过多少毫秒再恢复（0–3600000）；0 表示不恢复。
+# hotkey 会再次触发同一个热键；parameter 会再注入一次 reset_value。
+reset_after_ms = 1000
+# 仅 action 为 parameter 时使用的恢复值（-1000000–1000000）；reset_after_ms 为 0 时不会发送。
+reset_value = 0
