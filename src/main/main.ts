@@ -28,6 +28,7 @@ import {
 } from "./overlay-state";
 import { buildRuntimePaths, type RuntimePaths } from "./paths";
 import { loadSettings, saveSettings } from "./settings";
+import { DEFAULT_SPEEDTEST_TIMEOUT_MS } from "./speedtest";
 
 const SPLASH_SIZE = { width: 420, height: 200 };
 const SPLASH_ERROR_SIZE = { width: 520, height: 340 };
@@ -660,7 +661,7 @@ function isTruthyEnv(value: string | undefined): boolean {
 function readSpeedtestTimeout(): number {
   const raw = Number(process.env.BILI_RECHAT_SPEEDTEST_TIMEOUT_MS);
   if (Number.isFinite(raw) && raw >= 5000 && raw <= 180_000) return Math.round(raw);
-  return 35_000;
+  return DEFAULT_SPEEDTEST_TIMEOUT_MS;
 }
 
 async function beginLaunch(): Promise<void> {

@@ -53,7 +53,7 @@ rechat 的 `config.toml`、`data/` 和 `logs/` 采用它自己的默认行为，
 
 参数也可以写成 `--key=value`；`RECHAT_BIN`、`DATA_FOLDER`、`CODE` 可作为环境变量别名。路径按 `start.exe` 所在目录解析，命令行优先于环境变量。
 
-其他环境变量：`BILI_RECHAT_SKIP_SPEEDTEST=1` 跳过本次测速；`BILI_RECHAT_SPEEDTEST_TIMEOUT_MS` 调整测速超时（默认 35000 毫秒）；`BILI_RECHAT_CONSOLE=1` 让打包版同时把日志写到标准输出。
+其他环境变量：`BILI_RECHAT_SKIP_SPEEDTEST=1` 跳过本次测速；`BILI_RECHAT_SPEEDTEST_TIMEOUT_MS` 调整测速超时（默认 8000 毫秒）；`BILI_RECHAT_CONSOLE=1` 让打包版同时把日志写到标准输出。
 
 ## 连接与隐私
 
@@ -64,7 +64,7 @@ rechat 的 `config.toml`、`data/` 和 `logs/` 采用它自己的默认行为，
 
 - 仅支持 Windows 10 / 11 x64。构建未签名，首次运行可能触发 SmartScreen 提示。
 - rechat 的可执行文件目录需要可写，它的配置、数据和日志按默认行为保存在该目录。
-- 优选测速通常需要十余秒，期间启动窗口只显示“正在启动中…”。测速失败会静默回退，不会阻止启动。
+- 优选测速最长等待 8 秒，超时会静默回退到缓存或系统 DNS。测速期间启动窗口只显示“正在启动中…”，不会阻止启动。
 - 弹幕层标题栏的隐藏状态不跨窗口保留，每次打开默认常显示；再次启动应用只聚焦已有窗口，不会应用新的身份码。
 
 ## 更新与故障恢复
@@ -73,7 +73,7 @@ rechat 的 `config.toml`、`data/` 和 `logs/` 采用它自己的默认行为，
 
 | 遇到的情况 | 可以这样处理 |
 |---|---|
-| 启动停在“正在启动中…”或提示失败 | 优选通常需要十余秒；持续失败时点“打开日志”，查看 `electron_data/logs/` 与 `bili-rechat.exe` 同级的 `logs/` |
+| 启动停在“正在启动中…”或提示失败 | 测速阶段最多等待约 8 秒；持续失败时点“打开日志”，查看 `electron_data/logs/` 与 `bili-rechat.exe` 同级的 `logs/` |
 | 提示找不到 rechat 程序 | 把 `bili-rechat.exe`（或 `live-rechat.exe`）放到 `start.exe` 同级，或用 `rechat-bin` 指定路径 |
 | 身份码不生效或官方身份码连接失败 | 确认启动时带了 `code`、直播已开始且网络可用，并检查 rechat 同级 `config.toml` 的 `[sources.bilibili]` |
 | 弹幕窗口看不到标题栏 | 标题栏曾被隐藏时，把鼠标移到窗口最上沿；显示后点“固定显示标题栏”可恢复常显示 |

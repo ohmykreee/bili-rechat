@@ -18,6 +18,7 @@ import {
   RechatProcess,
 } from "./rechat-process";
 import {
+  DEFAULT_SPEEDTEST_TIMEOUT_MS,
   runSpeedtestWithCache,
   type SpeedtestOutcome,
 } from "./speedtest";
@@ -99,7 +100,7 @@ export class LaunchController {
       ipListPath: paths.cfstIpListPath,
       workDir: paths.cacheDir,
       cacheFile: paths.speedtestCache,
-      timeoutMs: this.options.speedtestTimeoutMs ?? 35_000,
+      timeoutMs: this.options.speedtestTimeoutMs ?? DEFAULT_SPEEDTEST_TIMEOUT_MS,
       skip: this.options.skipSpeedtest,
       logger,
       signal: this.speedAbort.signal,

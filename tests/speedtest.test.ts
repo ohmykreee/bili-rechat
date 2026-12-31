@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import type { SpeedtestResult } from "../src/shared/types";
 import { silentLogger } from "../src/main/logger";
 import {
+  DEFAULT_SPEEDTEST_TIMEOUT_MS,
   loadCachedSpeedtest,
   parseCfstCsv,
   runCfstSpeedtest,
@@ -68,6 +69,10 @@ describe("CloudflareSpeedTest CSV parsing", () => {
 });
 
 describe("speedtest cache and fallback", () => {
+  it("uses an 8 second default timeout", () => {
+    expect(DEFAULT_SPEEDTEST_TIMEOUT_MS).toBe(8_000);
+  });
+
   it("saves and loads a fresh cached result", () => {
     const dir = makeTempDir();
     const file = path.join(dir, "speedtest.json");

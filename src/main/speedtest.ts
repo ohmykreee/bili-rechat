@@ -7,6 +7,7 @@ import type { LoggerLike } from "./logger";
 
 export const CFST_DOWNLOAD_URL =
   "https://speed.cloudflare.com/__down?bytes=10000000";
+export const DEFAULT_SPEEDTEST_TIMEOUT_MS = 8_000;
 
 export class SpeedtestError extends Error {
   override name = "SpeedtestError";
@@ -120,7 +121,7 @@ function parseToolVersion(output: string): string {
 export async function runCfstSpeedtest(
   options: CfstRunOptions,
 ): Promise<SpeedtestResult> {
-  const timeoutMs = options.timeoutMs ?? 35_000;
+  const timeoutMs = options.timeoutMs ?? DEFAULT_SPEEDTEST_TIMEOUT_MS;
   if (options.signal?.aborted) {
     throw new SpeedtestError("CloudflareSpeedTest 已取消");
   }
